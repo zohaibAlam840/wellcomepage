@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jordan Marketing Consultants</title>
+<meta name="description" content="Jordan Marketing Consultants — a Houston-area SEO agency rooted in League City. Our new site is on the way; visibility reviews are open now." />
+<meta name="robots" content="index, follow" />
+<meta property="og:title" content="Jordan Marketing Consultants" />
+<meta property="og:description" content="Houston-area SEO agency rooted in League City. New site launching soon — visibility reviews are open now." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Montserrat:wght@400;500;600&display=swap" />
+<style>
+:root{
+  --ground:#eef3f8;
+  --ground-2:#f7fafd;
+  --card:#ffffff;
+  --ink:#122130;
+  --body:#3b4854;
+  --muted:#6b7c8c;
+  --line:#dce5ee;
+  --dark:#0d1a25;
+  --dark-line:#223644;
+  --dark-ink:#e8f1f8;
+  --teal:#36d1dc;
+  --blue:#5b86e5;
+  --grad:linear-gradient(90deg,#36d1dc 0%,#5b86e5 100%);
+  --pos:#1a9f7a;
+  --shadow:0 24px 60px -30px rgba(18,33,48,.38);
+  --shadow-sm:0 10px 30px -18px rgba(18,33,48,.45);
+}
+/* Single light identity on purpose — the page must look the same for every
+   visitor regardless of their browser/OS theme. No dark-mode overrides. */
+:root{color-scheme:light}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(1100px 620px at 78% -12%, rgba(54,209,220,.16) 0%, rgba(54,209,220,0) 62%),
+    radial-gradient(900px 540px at 6% 104%, rgba(91,134,229,.14) 0%, rgba(91,134,229,0) 60%),
+    var(--ground);
+  color:var(--body);
+  font-family:"Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size:16px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.shell{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  max-width:1200px;
+  margin:0 auto;
+  padding:28px 24px 32px;
+}
+
+/* masthead */
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.wordmark{display:flex;align-items:center;gap:14px;text-decoration:none}
+.wordmark .mark{
+  font-family:"Barlow Condensed", "Arial Narrow", sans-serif;
+  font-weight:700;font-size:30px;letter-spacing:.02em;line-height:1;
+  color:var(--ink);
+  padding-right:14px;border-right:1px solid var(--line);
+}
+.wordmark .full{
+  font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  max-width:150px;line-height:1.45;
+}
+.reach{display:flex;align-items:center;gap:22px;font-size:13.5px;font-weight:500}
+.reach a{color:var(--body);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+.reach a:hover{color:var(--ink);border-bottom-color:var(--teal)}
+
+/* hero */
+.hero{
+  flex:1;
+  display:grid;
+  grid-template-columns:1.02fr .98fr;
+  align-items:center;
+  gap:72px;
+  padding:76px 0 64px;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:11.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);
+  background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 16px 7px 12px;
+  box-shadow:var(--shadow-sm);
+}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 rgba(54,209,220,.7);animation:pulse 2.6s ease-out infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(54,209,220,0)}100%{box-shadow:0 0 0 0 rgba(54,209,220,0)}}
+
+h1{
+  font-family:"Barlow Condensed", "Arial Narrow", sans-serif;
+  font-weight:700;
+  font-size:clamp(46px, 6.4vw, 88px);
+  line-height:.98;
+  letter-spacing:-.015em;
+  color:var(--ink);
+  margin:26px 0 0;
+  text-wrap:balance;
+}
+h1 .grad{
+  background:var(--grad);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lede{margin:22px 0 0;max-width:56ch;font-size:16.5px;color:var(--body)}
+.positioning{
+  margin:26px 0 0;max-width:58ch;padding-left:18px;
+  border-left:2px solid var(--teal);
+  font-size:15px;color:var(--muted);
+}
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-family:"Montserrat",sans-serif;font-size:14.5px;font-weight:600;letter-spacing:.01em;
+  padding:15px 28px;border-radius:999px;text-decoration:none;
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.btn-primary{background:var(--grad);color:#08131c;box-shadow:0 14px 30px -14px rgba(58,150,220,.85)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 34px -14px rgba(58,150,220,.95)}
+.btn-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{transform:translateY(-2px);border-color:var(--blue)}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:999px}
+
+/* reporting visual */
+.visual{position:relative}
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:24px 24px 18px;box-shadow:var(--shadow);
+}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.panel-title{
+  font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:21px;letter-spacing:.01em;color:var(--ink);
+}
+.panel-note{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.chart{width:100%;height:auto;display:block;margin:14px 0 6px;color:var(--ink)}
+.axis{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rows{margin-top:18px;border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .label{font-size:13.5px;font-weight:500;color:var(--body)}
+.row .value{font-size:13.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.row .value .tag{color:var(--pos);font-weight:600;margin-left:9px}
+
+.float{
+  position:absolute;right:-18px;bottom:-30px;width:min(260px,72%);
+  background:var(--dark);border:1px solid var(--dark-line);border-radius:16px;padding:18px 20px 16px;
+  box-shadow:0 26px 50px -24px rgba(8,20,30,.75);
+}
+.float .cap{display:block;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7fa0b6}
+.float .fig{
+  display:block;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:34px;line-height:1.12;
+  color:var(--dark-ink);margin-top:4px;
+}
+.float .sub{display:flex;align-items:center;gap:7px;font-size:12px;color:#8fb0c4;margin-top:2px}
+.float .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:44px;margin-top:14px}
+.bars span{flex:1;border-radius:3px;background:linear-gradient(180deg,#36d1dc,#5b86e5);opacity:.9;transform-origin:bottom;animation:grow .8s cubic-bezier(.22,.9,.3,1) backwards}
+@keyframes grow{from{transform:scaleY(.05);opacity:0}to{transform:scaleY(1);opacity:.9}}
+
+/* footer */
+.footer{border-top:1px solid var(--line);padding-top:22px;display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;justify-content:space-between}
+.coming{display:flex;flex-wrap:wrap;gap:9px}
+.chip{
+  font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--ground-2);
+}
+.legal{font-size:12.5px;color:var(--muted);margin:0}
+
+/* entrance */
+.rise{animation:rise .7s cubic-bezier(.22,.9,.3,1) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.d1{animation-delay:.05s}.d2{animation-delay:.13s}.d3{animation-delay:.21s}.d4{animation-delay:.29s}.d5{animation-delay:.37s}
+.draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.5s cubic-bezier(.4,.5,.2,1) .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.fillin{opacity:0;animation:fade .8s ease 1s forwards}
+@keyframes fade{to{opacity:1}}
+
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr;gap:56px;padding:52px 0 56px}
+  .visual{max-width:540px}
+  .float{right:0;bottom:-24px}
+}
+@media (max-width:560px){
+  .shell{padding:22px 18px 26px}
+  .reach{gap:16px;font-size:12.5px}
+  .wordmark .full{display:none}
+  .float{position:static;width:100%;margin-top:16px}
+  .actions .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .draw{stroke-dashoffset:0}
+  .fillin{opacity:1}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="masthead rise d1">
+    <a class="wordmark" href="/">
+      <span class="mark">JMC</span>
+      <span class="full">Jordan Marketing Consultants</span>
+    </a>
+    <nav class="reach">
+      <a href="tel:+12819890468">(281)&nbsp;989-0468</a>
+      <a href="mailto:wendell@jordanmarketingconsultants.com">Email&nbsp;Wendell</a>
+    </nav>
+  </header>
+
+  <main class="hero">
+    <div>
+      <span class="eyebrow rise d2"><span class="pulse" aria-hidden="true"></span> New site in progress</span>
+      <h1 class="rise d2">Clearer SEO is<br /><span class="grad">on the way.</span></h1>
+      <p class="lede rise d3">
+        We are rebuilding jordanmarketingconsultants.com around what clients ask for most:
+        knowing what was done, why it matters, what changed, and what comes next.
+        The new site launches shortly — the work behind it has not paused.
+      </p>
+      <p class="positioning rise d3">
+        Jordan Marketing Consultants is a Houston-area SEO agency rooted in League City,
+        helping local, regional, and industry-focused businesses improve search visibility
+        through practical SEO strategy, content planning, local optimization, and clear reporting.
+      </p>
+      <div class="actions rise d4">
+        <a class="btn btn-primary" href="mailto:wendell@jordanmarketingconsultants.com?subject=Visibility%20Review%20Request">Request a Visibility Review</a>
+        <a class="btn btn-ghost" href="tel:+12819890468">Call (281) 989-0468</a>
+      </div>
+    </div>
+
+    <div class="visual rise d5">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Monthly visibility report</span>
+          <span class="panel-note">Sample view</span>
+        </div>
+        <svg class="chart" viewBox="0 0 420 180" role="img" aria-label="Illustration of a search visibility trend rising across six months of reporting">
+          <defs>
+            <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#36d1dc" />
+              <stop offset="100%" stop-color="#5b86e5" />
+            </linearGradient>
+            <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5b86e5" stop-opacity=".22" />
+              <stop offset="100%" stop-color="#36d1dc" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <g stroke="currentColor" opacity=".13" stroke-width="1">
+            <line x1="0" y1="34" x2="420" y2="34" />
+            <line x1="0" y1="76" x2="420" y2="76" />
+            <line x1="0" y1="118" x2="420" y2="118" />
+            <line x1="0" y1="160" x2="420" y2="160" />
+          </g>
+          <path class="fillin" fill="url(#fill)" d="M6 142 C 66 136, 96 122, 146 116 S 214 106, 258 78 S 330 56, 414 28 L 414 160 L 6 160 Z" />
+          <path class="draw" fill="none" stroke="url(#stroke)" stroke-width="3" stroke-linecap="round" d="M6 142 C 66 136, 96 122, 146 116 S 214 106, 258 78 S 330 56, 414 28" />
+          <circle class="fillin" cx="414" cy="28" r="11" fill="#36d1dc" opacity=".18" />
+          <circle class="fillin" cx="414" cy="28" r="5.5" fill="#36d1dc" />
+        </svg>
+        <div class="axis" aria-hidden="true">
+          <span>Month 1</span><span>Month 3</span><span>Month 6</span>
+        </div>
+        <div class="rows">
+          <div class="row"><span class="label">Local pack placements</span><span class="value">Tracked<span class="tag">monthly</span></span></div>
+          <div class="row"><span class="label">Organic sessions</span><span class="value">Tracked<span class="tag">monthly</span></span></div>
+          <div class="row"><span class="label">Calls &amp; direction requests</span><span class="value">Tracked<span class="tag">monthly</span></span></div>
+        </div>
+      </div>
+      <aside class="float">
+        <span class="cap">What changed</span>
+        <span class="fig">Plain English</span>
+        <span class="sub"><span class="dot" aria-hidden="true"></span> In every monthly report</span>
+        <div class="bars" aria-hidden="true">
+          <span style="height:38%;animation-delay:.55s"></span>
+          <span style="height:52%;animation-delay:.61s"></span>
+          <span style="height:44%;animation-delay:.67s"></span>
+          <span style="height:68%;animation-delay:.73s"></span>
+          <span style="height:60%;animation-delay:.79s"></span>
+          <span style="height:82%;animation-delay:.85s"></span>
+          <span style="height:74%;animation-delay:.91s"></span>
+          <span style="height:96%;animation-delay:.97s"></span>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer rise d5">
+    <div class="coming">
+      <span class="chip">Local SEO</span>
+      <span class="chip">Traditional SEO</span>
+      <span class="chip">Real Estate SEO</span>
+      <span class="chip">Monthly packages</span>
+      <span class="chip">Launch sprints</span>
+    </div>
+    <p class="legal">League City, Texas &middot; Serving the greater Houston area &middot; &copy; 2026 Jordan Marketing Consultants</p>
+  </footer>
+
+</div>
+</body>
+</html>
