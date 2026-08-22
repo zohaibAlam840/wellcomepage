@@ -20,6 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Montserrat:wght@400;500;600&display=swap" />
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
   <style>
     :root {
       --ground: #eef3f8;
@@ -627,6 +628,15 @@
       min-height: 104px
     }
 
+    .recaptcha-field {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
     .submit-row {
       grid-column: 1 / -1;
       display: flex;
@@ -994,6 +1004,10 @@
             <label for="target_keywords">What do you want to be found for?</label>
             <textarea id="target_keywords" name="target_keywords" rows="4" placeholder="Roofing in League City, or whatever your customers search for." required></textarea>
           </div>
+          <div class="recaptcha-field">
+            <label>Security Verification</label>
+            <div class="g-recaptcha" data-sitekey="6LeMEJMtAAAAAJaEbF24hRllJH0vm-Ex-V0TW_Vy"></div>
+          </div>
           <div class="submit-row">
             <button class="btn btn-primary" type="submit">Request My Visibility Review</button>
             <p class="form-note">We use your details to answer your inquiry. Nothing else.</p>
@@ -1026,9 +1040,24 @@
         // Invisible honeypot spam check
         if (data.get('website_hp')) {
           status.textContent = 'Thank you for your request! We reply within 48 hours.';
+          status.style.color = 'var(--pos)';
           status.classList.add('show');
           return;
         }
+
+        // Google reCAPTCHA check
+        if (typeof grecaptcha !== 'undefined') {
+          var response = grecaptcha.getResponse();
+
+          if (!response) {
+            status.textContent = 'Please complete the reCAPTCHA verification to proceed.';
+            status.style.color = '#d9381e';
+            status.classList.add('show');
+            return;
+          }
+        }
+
+        status.style.color = 'var(--pos)';
 
         var body = [
           'Name: ' + (data.get('name') || ''),
