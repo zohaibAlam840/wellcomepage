@@ -20,16 +20,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Montserrat:wght@400;500;600&display=swap" />
-  <!-- reCAPTCHA v3 (score-based). This is the ONLY place the site key lives. -->
-  <script>
-    var RECAPTCHA_SITE_KEY = '6LdsE5MtAAAAAD0ph52GXs89TD_NmiIf-s_kfLEI';
-    (function () {
-      var s = document.createElement('script');
-      s.src = 'https://www.google.com/recaptcha/api.js?render=' + RECAPTCHA_SITE_KEY;
-      s.async = true;
-      document.head.appendChild(s);
-    })();
-  </script>
+  <!-- reCAPTCHA v2 checkbox. The site key is public and lives on the
+       data-sitekey attribute further down; the secret key is server-side only. -->
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
   <style>
     :root {
       --ground: #eef3f8;
@@ -637,6 +630,15 @@
       min-height: 104px
     }
 
+    .recaptcha-field {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
     .submit-row {
       grid-column: 1 / -1;
       display: flex;
@@ -1004,8 +1006,11 @@
             <label for="target_keywords">What do you want to be found for?</label>
             <textarea id="target_keywords" name="target_keywords" rows="4" placeholder="Roofing in League City, or whatever your customers search for." required></textarea>
           </div>
-          <!-- v3 token, populated on submit. Ready for a real form endpoint to POST. -->
-          <input type="hidden" name="g-recaptcha-response" id="recaptchaToken" />
+          <div class="recaptcha-field">
+            <label>Security Verification</label>
+            <!-- The widget injects its own g-recaptcha-response field on completion. -->
+            <div class="g-recaptcha" data-sitekey="6LcaI5MtAAAAAAjvae2p-QoNaPzATcZhamTrx3N-"></div>
+          </div>
           <div class="submit-row">
             <button class="btn btn-primary" type="submit">Request My Visibility Review</button>
             <p class="form-note">We use your details to answer your inquiry. Nothing else.</p>
@@ -1039,55 +1044,62 @@
         status.classList.add('show');
       }
 
+      // Clears the ticked checkbox. A v2 token is single-use — after any failed
+      // submit the visitor must tick again, or the retry fails verification.
+      function resetCaptcha() {
+        if (typeof grecaptcha !== 'undefined' && grecaptcha.reset) {
+          try { grecaptcha.reset(); } catch (e) { /* widget not rendered yet */ }
+        }
+      }
+
+      function fail(message) {
+        if (button) button.disabled = false;
+        resetCaptcha();
+        say(message, '#d9381e');
+      }
+
       form.addEventListener('submit', function (event) {
         event.preventDefault();
 
-        var tokenField = document.getElementById('recaptchaToken');
+        // v2 is a real gate: no ticked box, no submission. The server checks the
+        // same token again, so this is a courtesy message, not the security.
+        var token = '';
+        if (typeof grecaptcha !== 'undefined' && grecaptcha.getResponse) {
+          token = grecaptcha.getResponse();
+          if (!token) {
+            say('Please complete the reCAPTCHA verification to proceed.', '#d9381e');
+            return;
+          }
+        }
+
         if (button) button.disabled = true;
         say('Sending…', 'var(--muted)');
 
-        function post(token) {
-          if (tokenField) tokenField.value = token || '';
+        var payload = { 'g-recaptcha-response': token };
+        new FormData(form).forEach(function (value, key) { payload[key] = value; });
 
-          var payload = {};
-          new FormData(form).forEach(function (value, key) { payload[key] = value; });
-
-          fetch(form.getAttribute('action'), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+        fetch(form.getAttribute('action'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; })
+              .then(function (body) { return { ok: res.ok, body: body }; });
           })
-            .then(function (res) {
-              return res.json().catch(function () { return {}; })
-                .then(function (body) { return { ok: res.ok, body: body }; });
-            })
-            .then(function (result) {
-              if (!result.ok) {
-                if (button) button.disabled = false;
-                say(result.body.error || 'Something went wrong. Please email info@jordanmarketingconsultants.com.', '#d9381e');
-                return;
-              }
-              form.reset();
-              say('Thank you for your request! We reply within 48 hours.', 'var(--pos)');
-            })
-            .catch(function () {
-              if (button) button.disabled = false;
-              say('We could not reach the server. Please email info@jordanmarketingconsultants.com.', '#d9381e');
-            });
-        }
-
-        // v3 scores the visitor silently; /api/contact checks that score against
-        // the secret key. A missing or broken grecaptcha must not strand a real
-        // visitor, so we post regardless and let the server decide.
-        if (typeof grecaptcha !== 'undefined' && grecaptcha.ready) {
-          grecaptcha.ready(function () {
-            grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: 'contact_form' })
-              .then(post)
-              .catch(function () { post(''); });
+          .then(function (result) {
+            if (!result.ok) {
+              fail(result.body.error || 'Something went wrong. Please email info@jordanmarketingconsultants.com.');
+              return;
+            }
+            form.reset();
+            resetCaptcha();
+            if (button) button.disabled = false;
+            say('Thank you for your request! We reply within 48 hours.', 'var(--pos)');
+          })
+          .catch(function () {
+            fail('We could not reach the server. Please email info@jordanmarketingconsultants.com.');
           });
-        } else {
-          post('');
-        }
       });
     })();
 

@@ -13,8 +13,10 @@
 
 const MAIL_TO = process.env.MAIL_TO || 'info@jordanmarketingconsultants.com';
 
-// v3 returns 0.0–1.0. Below this we treat the submission as automated.
-// 0.5 is Google's suggested starting point; watch the admin console and tune.
+// The site currently uses the v2 checkbox, whose siteverify reply carries no
+// score — for v2 a `success: true` is the whole verdict. This threshold only
+// comes into play if the page is ever switched back to v3, which does return
+// 0.0–1.0; 0.5 is Google's suggested starting point.
 const SCORE_THRESHOLD = 0.5;
 
 const FIELDS = [
@@ -80,7 +82,7 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'That email address does not look right.' });
   }
 
-  // --- reCAPTCHA v3 ---------------------------------------------------------
+  // --- reCAPTCHA -------------------------------------------------------------
   // Skipped rather than failed when unconfigured: a missing env var should not
   // silently swallow real enquiries. The log line is the signal to go fix it.
   if (process.env.RECAPTCHA_SECRET) {

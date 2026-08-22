@@ -48,8 +48,7 @@ replace the catch-all with proper 301s to the matching new pages (the redirect m
 
 1. drops anything with the honeypot field filled (answers 200 so bots learn nothing)
 2. validates the required fields server-side
-3. verifies the reCAPTCHA v3 token against `RECAPTCHA_SECRET` and rejects scores
-   below `SCORE_THRESHOLD` (0.5 — tune it from the reCAPTCHA admin console)
+3. verifies the reCAPTCHA v2 checkbox token against `RECAPTCHA_SECRET`
 4. sends the enquiry through Resend, with `reply_to` set to the prospect's address
 
 ### Environment variables (Vercel dashboard → Settings → Environment Variables)
@@ -61,15 +60,24 @@ replace the catch-all with proper 301s to the matching new pages (the redirect m
 | `MAIL_FROM` | Verified sender. Use `JMC site <onboarding@resend.dev>` until the domain is verified. |
 | `MAIL_TO` | Optional; defaults to `info@jordanmarketingconsultants.com`. |
 
-The reCAPTCHA **site** key is public and lives in `index.html` (one place, the
-`RECAPTCHA_SITE_KEY` var near the top). The **secret** key must never appear there —
-Google's `siteverify` sends no CORS headers, so it is unusable from a browser anyway.
+The page uses the **v2 "I'm not a robot" checkbox**. Its **site** key is public and
+lives in `index.html` on the `data-sitekey` attribute of `<div class="g-recaptcha">`.
+The **secret** key must never appear there — Google's `siteverify` sends no CORS
+headers, so it is unusable from a browser anyway.
+
+Note the key type must match the widget: a v3 (score-based) key in the v2 checkbox
+renders "ERROR for site owner: Invalid site key". Register keys as
+*Challenge (v2) → "I'm not a robot" Checkbox*.
 
 ### Failure behaviour
 
 Deliberately biased toward not losing a lead: if `RECAPTCHA_SECRET` is unset, or Google
-is unreachable, the submission is logged and still sent. Only a *confirmed* low score is
-rejected. A missing `RESEND_API_KEY` returns a 500 telling the visitor to email directly.
+is unreachable, the submission is logged and still sent. Only a *confirmed* failed
+verification is rejected. A missing `RESEND_API_KEY` returns a 500 telling the visitor
+to email directly.
+
+v2 tokens are single-use, so the client resets the widget after any failed submit —
+otherwise a retry reuses a spent token and fails verification.
 
 ### Watch out
 
