@@ -20,7 +20,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Montserrat:wght@400;500;600&display=swap" />
-  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+  <!-- reCAPTCHA v3 (score-based). This is the ONLY place the site key lives. -->
+  <script>
+    var RECAPTCHA_SITE_KEY = '6LdsE5MtAAAAAD0ph52GXs89TD_NmiIf-s_kfLEI';
+    (function () {
+      var s = document.createElement('script');
+      s.src = 'https://www.google.com/recaptcha/api.js?render=' + RECAPTCHA_SITE_KEY;
+      s.async = true;
+      document.head.appendChild(s);
+    })();
+  </script>
   <style>
     :root {
       --ground: #eef3f8;
@@ -628,15 +637,6 @@
       min-height: 104px
     }
 
-    .recaptcha-field {
-      grid-column: 1 / -1;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      overflow-x: auto;
-      max-width: 100%;
-    }
-
     .submit-row {
       grid-column: 1 / -1;
       display: flex;
@@ -1004,10 +1004,8 @@
             <label for="target_keywords">What do you want to be found for?</label>
             <textarea id="target_keywords" name="target_keywords" rows="4" placeholder="Roofing in League City, or whatever your customers search for." required></textarea>
           </div>
-          <div class="recaptcha-field">
-            <label>Security Verification</label>
-            <div class="g-recaptcha" data-sitekey="6LdsE5MtAAAAADOph52GXs89TD_Nmilf-s_kfLEI"></div>
-          </div>
+          <!-- v3 token, populated on submit. Ready for a real form endpoint to POST. -->
+          <input type="hidden" name="g-recaptcha-response" id="recaptchaToken" />
           <div class="submit-row">
             <button class="btn btn-primary" type="submit">Request My Visibility Review</button>
             <p class="form-note">We use your details to answer your inquiry. Nothing else.</p>
@@ -1045,38 +1043,48 @@
           return;
         }
 
-        // Google reCAPTCHA check
-        if (typeof grecaptcha !== 'undefined') {
-          var response = grecaptcha.getResponse();
+        var tokenField = document.getElementById('recaptchaToken');
 
-          if (!response) {
-            status.textContent = 'Please complete the reCAPTCHA verification to proceed.';
-            status.style.color = '#d9381e';
-            status.classList.add('show');
-            return;
-          }
+        function handOffToMailApp(token) {
+          if (tokenField) tokenField.value = token || '';
+          status.style.color = 'var(--pos)';
+
+          var body = [
+            'Name: ' + (data.get('name') || ''),
+            'Business Name: ' + (data.get('business_name') || ''),
+            'Email: ' + (data.get('email') || ''),
+            'Phone: ' + (data.get('phone') || '—'),
+            'Website: ' + (data.get('website') || ''),
+            'City / Service Area: ' + (data.get('service_area') || ''),
+            '',
+            'What do you want to be found for?:',
+            data.get('target_keywords') || ''
+          ].join('\n');
+
+          status.textContent = 'Opening your email app to send this to info@jordanmarketingconsultants.com — we reply within 48 hours.';
+          status.classList.add('show');
+          window.location.href =
+            'mailto:info@jordanmarketingconsultants.com?subject=' +
+            encodeURIComponent('Visibility Review Request: ' + (data.get('business_name') || data.get('name') || '')) +
+            '&body=' + encodeURIComponent(body);
         }
 
-        status.style.color = 'var(--pos)';
-
-        var body = [
-          'Name: ' + (data.get('name') || ''),
-          'Business Name: ' + (data.get('business_name') || ''),
-          'Email: ' + (data.get('email') || ''),
-          'Phone: ' + (data.get('phone') || '—'),
-          'Website: ' + (data.get('website') || ''),
-          'City / Service Area: ' + (data.get('service_area') || ''),
-          '',
-          'What do you want to be found for?:',
-          data.get('target_keywords') || ''
-        ].join('\n');
-
-        status.textContent = 'Opening your email app to send this to info@jordanmarketingconsultants.com — we reply within 48 hours.';
-        status.classList.add('show');
-        window.location.href =
-          'mailto:info@jordanmarketingconsultants.com?subject=' +
-          encodeURIComponent('Visibility Review Request: ' + (data.get('business_name') || data.get('name') || '')) +
-          '&body=' + encodeURIComponent(body);
+        // v3 scores the visitor silently. The score is only meaningful once a
+        // server verifies this token against the secret key, so nothing here
+        // blocks on it — a failed or missing grecaptcha must not strand a
+        // legitimate visitor with no way to send their enquiry.
+        if (typeof grecaptcha !== 'undefined' && grecaptcha.ready) {
+          status.style.color = 'var(--muted)';
+          status.textContent = 'Verifying…';
+          status.classList.add('show');
+          grecaptcha.ready(function () {
+            grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: 'contact_form' })
+              .then(handOffToMailApp)
+              .catch(function () { handOffToMailApp(''); });
+          });
+        } else {
+          handOffToMailApp('');
+        }
       });
     })();
 
