@@ -1,6 +1,7 @@
 # JMC coming-soon page — deploy notes
 
-Static, single file. `index.html` + `vercel.json` are the whole deployment.
+Static page plus one serverless function. `index.html`, `vercel.json`, and
+`api/contact.js` are the whole deployment.
 
 ## Current state: staging (noindexed)
 
@@ -34,15 +35,44 @@ replace the catch-all with proper 301s to the matching new pages (the redirect m
 - [ ] `index.html`: change the robots meta to `index, follow` (marked with a comment in the file)
 - [ ] `vercel.json`: delete the whole `headers` block
 - [ ] Turn Deployment Protection back off for production
-- [ ] Wire the form: set `action="…"` on `<form id="reviewForm">` to the real endpoint, then
-      delete the interim `<script>` block at the bottom of `index.html`
+- [ ] Set the four env vars below in Vercel (see *The form*)
+- [ ] Verify `jordanmarketingconsultants.com` as a sending domain in Resend, then switch
+      `MAIL_FROM` off `onboarding@resend.dev`
 - [ ] Confirm `info@jordanmarketingconsultants.com` is receiving mail
 - [ ] Swap the catch-all rewrite for the real 301 map
 - [ ] Submit the new sitemap in Search Console
 
 ## The form
 
-There is no backend yet. Until `action=` is set, the submit button validates the fields
-and hands the message to the visitor's mail app addressed to
-`info@jordanmarketingconsultants.com`. That works, but it depends on the visitor having a
-mail client configured — wire a real endpoint before any traffic is sent here.
+`<form id="reviewForm">` POSTs to `/api/contact`, a Vercel function that:
+
+1. drops anything with the honeypot field filled (answers 200 so bots learn nothing)
+2. validates the required fields server-side
+3. verifies the reCAPTCHA v3 token against `RECAPTCHA_SECRET` and rejects scores
+   below `SCORE_THRESHOLD` (0.5 — tune it from the reCAPTCHA admin console)
+4. sends the enquiry through Resend, with `reply_to` set to the prospect's address
+
+### Environment variables (Vercel dashboard → Settings → Environment Variables)
+
+| Name | Notes |
+| --- | --- |
+| `RECAPTCHA_SECRET` | Secret key from the reCAPTCHA admin console. **Never commit this.** |
+| `RESEND_API_KEY` | From resend.com. **Never commit this.** |
+| `MAIL_FROM` | Verified sender. Use `JMC site <onboarding@resend.dev>` until the domain is verified. |
+| `MAIL_TO` | Optional; defaults to `info@jordanmarketingconsultants.com`. |
+
+The reCAPTCHA **site** key is public and lives in `index.html` (one place, the
+`RECAPTCHA_SITE_KEY` var near the top). The **secret** key must never appear there —
+Google's `siteverify` sends no CORS headers, so it is unusable from a browser anyway.
+
+### Failure behaviour
+
+Deliberately biased toward not losing a lead: if `RECAPTCHA_SECRET` is unset, or Google
+is unreachable, the submission is logged and still sent. Only a *confirmed* low score is
+rejected. A missing `RESEND_API_KEY` returns a 500 telling the visitor to email directly.
+
+### Watch out
+
+`vercel.json` rewrites `/(.*)` → `/index.html`. Vercel resolves functions before
+rewrites, so `/api/contact` should win — **confirm this on the first deploy** rather than
+assuming it. If the rewrite swallows the route, add an explicit exclusion for `/api/*`.

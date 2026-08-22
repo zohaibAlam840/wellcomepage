@@ -966,10 +966,10 @@
           </div>
         </div>
 
-        <!-- TODO before launch: point action= at the real form endpoint
-           (Vercel route, Formspree, or the CRM inbox). Until then the
-           script below hands the message off to the visitor's mail app. -->
-        <form class="fields" id="reviewForm" method="post" action="">
+        <!-- Posts to the Vercel function in /api/contact.js, which verifies the
+           reCAPTCHA token and sends the mail through Resend. Both keys live in
+           Vercel env vars, never here. -->
+        <form class="fields" id="reviewForm" method="post" action="/api/contact">
           <!-- Invisible honeypot field for spam prevention -->
           <div style="display:none !important;" aria-hidden="true">
             <label for="website_hp">Leave empty</label>
@@ -1023,67 +1023,70 @@
   </div>
 
   <script>
-    // Interim handler: with no form endpoint wired up yet, hand the completed
-    // message to the visitor's mail app so nothing is silently lost.
-    // Delete this block once action= points at a real endpoint.
+    // Submits to /api/contact, which verifies the reCAPTCHA token and sends the
+    // mail via Resend. If JS is off the form still POSTs natively to the same
+    // endpoint — the visitor gets a plain JSON response rather than a nice
+    // message, but the enquiry is not lost.
     (function () {
       var form = document.getElementById('reviewForm');
       var status = document.getElementById('formStatus');
-      if (!form || form.getAttribute('action')) return;
+      var button = form && form.querySelector('button[type="submit"]');
+      if (!form || !status) return;
+
+      function say(message, color) {
+        status.textContent = message;
+        status.style.color = color;
+        status.classList.add('show');
+      }
 
       form.addEventListener('submit', function (event) {
         event.preventDefault();
-        var data = new FormData(form);
-
-        // Invisible honeypot spam check
-        if (data.get('website_hp')) {
-          status.textContent = 'Thank you for your request! We reply within 48 hours.';
-          status.style.color = 'var(--pos)';
-          status.classList.add('show');
-          return;
-        }
 
         var tokenField = document.getElementById('recaptchaToken');
+        if (button) button.disabled = true;
+        say('Sending…', 'var(--muted)');
 
-        function handOffToMailApp(token) {
+        function post(token) {
           if (tokenField) tokenField.value = token || '';
-          status.style.color = 'var(--pos)';
 
-          var body = [
-            'Name: ' + (data.get('name') || ''),
-            'Business Name: ' + (data.get('business_name') || ''),
-            'Email: ' + (data.get('email') || ''),
-            'Phone: ' + (data.get('phone') || '—'),
-            'Website: ' + (data.get('website') || ''),
-            'City / Service Area: ' + (data.get('service_area') || ''),
-            '',
-            'What do you want to be found for?:',
-            data.get('target_keywords') || ''
-          ].join('\n');
+          var payload = {};
+          new FormData(form).forEach(function (value, key) { payload[key] = value; });
 
-          status.textContent = 'Opening your email app to send this to info@jordanmarketingconsultants.com — we reply within 48 hours.';
-          status.classList.add('show');
-          window.location.href =
-            'mailto:info@jordanmarketingconsultants.com?subject=' +
-            encodeURIComponent('Visibility Review Request: ' + (data.get('business_name') || data.get('name') || '')) +
-            '&body=' + encodeURIComponent(body);
+          fetch(form.getAttribute('action'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          })
+            .then(function (res) {
+              return res.json().catch(function () { return {}; })
+                .then(function (body) { return { ok: res.ok, body: body }; });
+            })
+            .then(function (result) {
+              if (!result.ok) {
+                if (button) button.disabled = false;
+                say(result.body.error || 'Something went wrong. Please email info@jordanmarketingconsultants.com.', '#d9381e');
+                return;
+              }
+              form.reset();
+              say('Thank you for your request! We reply within 48 hours.', 'var(--pos)');
+            })
+            .catch(function () {
+              if (button) button.disabled = false;
+              say('We could not reach the server. Please email info@jordanmarketingconsultants.com.', '#d9381e');
+            });
         }
 
-        // v3 scores the visitor silently. The score is only meaningful once a
-        // server verifies this token against the secret key, so nothing here
-        // blocks on it — a failed or missing grecaptcha must not strand a
-        // legitimate visitor with no way to send their enquiry.
+        // v3 scores the visitor silently; /api/contact checks that score against
+        // the secret key. A missing or broken grecaptcha must not strand a real
+        // visitor, so we post regardless and let the server decide.
         if (typeof grecaptcha !== 'undefined' && grecaptcha.ready) {
-          status.style.color = 'var(--muted)';
-          status.textContent = 'Verifying…';
-          status.classList.add('show');
           grecaptcha.ready(function () {
             grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: 'contact_form' })
-              .then(handOffToMailApp)
-              .catch(function () { handOffToMailApp(''); });
+              .then(post)
+              .catch(function () { post(''); });
           });
         } else {
-          handOffToMailApp('');
+          post('');
         }
       });
     })();
