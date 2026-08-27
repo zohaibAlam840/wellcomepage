@@ -11,7 +11,15 @@
 //                       (use "onboarding@resend.dev" before the domain is verified)
 //   MAIL_TO           — defaults to info@jordanmarketingconsultants.com
 
-const MAIL_TO = process.env.MAIL_TO || 'info@jordanmarketingconsultants.com';
+// Accepts a comma-separated list, so mail can go to the client's address and a
+// backup inbox at the same time. That matters while info@ has no mailbox: a
+// verified domain means Resend now ACCEPTS a send to info@ and bounces it
+// silently afterwards, so a second recipient is the only thing standing between
+// a submitted form and a lost lead.
+const MAIL_TO = (process.env.MAIL_TO || 'info@jordanmarketingconsultants.com')
+  .split(',')
+  .map(function (address) { return address.trim(); })
+  .filter(Boolean);
 
 // The site currently uses the v2 checkbox, whose siteverify reply carries no
 // score — for v2 a `success: true` is the whole verdict. This threshold only
@@ -144,7 +152,7 @@ module.exports = async function handler(req, res) {
       },
       body: JSON.stringify({
         from: process.env.MAIL_FROM || 'JMC site <onboarding@resend.dev>',
-        to: [MAIL_TO],
+        to: MAIL_TO,
         // So you can hit Reply and answer the prospect directly.
         reply_to: String(data.email).trim(),
         subject: `Visibility Review Request: ${String(data.business_name || data.name).trim()}`,
