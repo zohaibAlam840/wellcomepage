@@ -175,138 +175,6 @@
       }
     }
 
-    /* Clock Loader & Launch Countdown */
-    .clock-loader {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      width: 22px;
-      height: 22px;
-      color: var(--teal);
-      flex-shrink: 0;
-    }
-
-    .clock-loader svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      filter: drop-shadow(0 0 4px rgba(54, 209, 220, 0.45));
-    }
-
-    .clock-dial {
-      stroke: var(--teal);
-      stroke-width: 2;
-      animation: clockGlow 3s ease-in-out infinite alternate;
-    }
-
-    .clock-hand-min {
-      stroke: var(--teal);
-      stroke-width: 2;
-      stroke-linecap: round;
-      transform-origin: 12px 12px;
-      animation: spinClockHand 3s linear infinite;
-    }
-
-    .clock-hand-hour {
-      stroke: var(--blue);
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      transform-origin: 12px 12px;
-      animation: spinClockHand 18s linear infinite;
-    }
-
-    .clock-center-dot {
-      fill: var(--ink);
-    }
-
-    @keyframes spinClockHand {
-      from {
-        transform: rotate(0deg);
-      }
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    @keyframes clockGlow {
-      0% {
-        stroke: #36d1dc;
-      }
-      100% {
-        stroke: #5b86e5;
-      }
-    }
-
-    .launch-clock-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      padding: 9px 18px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      box-shadow: var(--shadow-sm);
-      flex-wrap: wrap;
-    }
-
-    .launch-clock-label {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .countdown-timer {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: "Barlow Condensed", sans-serif;
-    }
-
-    .cd-box {
-      display: flex;
-      align-items: baseline;
-      gap: 3px;
-    }
-
-    .cd-val {
-      font-size: 19px;
-      font-weight: 700;
-      line-height: 1;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-      background: linear-gradient(135deg, var(--ink) 30%, var(--blue) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .cd-lbl {
-      font-family: "Montserrat", sans-serif;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: .05em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .cd-colon {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--teal);
-      animation: colonBlink 1s ease-in-out infinite;
-    }
-
-    @keyframes colonBlink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
-
     h1 {
       font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
       font-weight: 700;
@@ -844,35 +712,8 @@
         <div>
           <div class="banner-wrapper rise d2" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
             <span class="banner">
-              <span class="clock-loader" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="9" class="clock-dial" />
-                  <line x1="12" y1="12" x2="12" y2="6.5" class="clock-hand-min" />
-                  <line x1="12" y1="12" x2="16" y2="12" class="clock-hand-hour" />
-                  <circle cx="12" cy="12" r="1.5" class="clock-center-dot" />
-                </svg>
-              </span>
               New site launching September 2026
             </span>
-
-            <div class="launch-clock-bar">
-              <div class="launch-clock-label">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                </svg>
-                <span>Countdown</span>
-              </div>
-              <div class="countdown-timer" id="launchCountdown" aria-label="Countdown to September 2026">
-                <div class="cd-box"><span class="cd-val" id="cd-days">--</span><span class="cd-lbl">d</span></div>
-                <span class="cd-colon" aria-hidden="true">:</span>
-                <div class="cd-box"><span class="cd-val" id="cd-hours">--</span><span class="cd-lbl">h</span></div>
-                <span class="cd-colon" aria-hidden="true">:</span>
-                <div class="cd-box"><span class="cd-val" id="cd-mins">--</span><span class="cd-lbl">m</span></div>
-                <span class="cd-colon" aria-hidden="true">:</span>
-                <div class="cd-box"><span class="cd-val" id="cd-secs">--</span><span class="cd-lbl">s</span></div>
-              </div>
-            </div>
           </div>
           <h1 class="rise d2">Houston-area SEO,<br /><span class="grad">rooted in League City.</span></h1>
           <p class="services rise d3">
@@ -1103,42 +944,6 @@
       });
     })();
 
-    // Launch countdown timer script
-    (function () {
-      var targetDate = new Date('2026-09-01T00:00:00').getTime();
-      var daysEl = document.getElementById('cd-days');
-      var hoursEl = document.getElementById('cd-hours');
-      var minsEl = document.getElementById('cd-mins');
-      var secsEl = document.getElementById('cd-secs');
-
-      if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
-
-      function updateCountdown() {
-        var now = new Date().getTime();
-        var distance = targetDate - now;
-
-        if (distance < 0) {
-          daysEl.textContent = '00';
-          hoursEl.textContent = '00';
-          minsEl.textContent = '00';
-          secsEl.textContent = '00';
-          return;
-        }
-
-        var days = Math.floor(distance / (1000 * 60 * 60 * 24));
-        var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        var mins = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        var secs = Math.floor((distance % (1000 * 60)) / 1000);
-
-        daysEl.textContent = days < 10 ? '0' + days : String(days);
-        hoursEl.textContent = hours < 10 ? '0' + hours : String(hours);
-        minsEl.textContent = mins < 10 ? '0' + mins : String(mins);
-        secsEl.textContent = secs < 10 ? '0' + secs : String(secs);
-      }
-
-      updateCountdown();
-      setInterval(updateCountdown, 1000);
-    })();
   </script>
 </body>
 
